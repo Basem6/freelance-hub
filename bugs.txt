@@ -1,0 +1,119 @@
+1. Executive summary
+The project context is mostly accurate: this is a Next.js App Router / React 19 marketplace using Tailwind CSS 4, Redux Toolkit with redux-persist, Socket.IO, and a separate backend accessed through API routes. Auth uses an HttpOnly cookie, and the repository contains client/freelancer flows, project browsing and posting, proposals, profiles, settings, and messaging.
+
+Routes found include /, /login, /sign, /choose-role, /callback, /findwork, /hire/[id], /pricing, /messages, /my-offers, /notifications, /profile, /settings, /earnings, /findworks/[id], and multiple /nx/* dashboard, search, project, and post-job routes. There is no /nx/post-job index page; the wizard is under /nx/post-job/[step].
+
+The .env file is tracked. I inspected variable names only: NEXT_PUBLIC_API_URL, NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME, NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET, and NEXT_PUBLIC_APP_URL. I did not include their values. The worktree was already dirty, including .env; I made no changes.
+
+2. Verdict: Not ready
+The most important blockers are credential logging, returning the session JWT to browser JavaScript, an incomplete OAuth state flow, a broken profile-save URL, inconsistent route/role guards, and missing quality gates. The findings below are based on static inspection only; runtime behavior and backend authorization were not verified.
+
+3. Hiring-lens scorecard
+Area	Score	Evidence-based justification
+Architecture	4/10	App Router and server/client separation are present, but /nx and older route implementations coexist with duplicated data approaches.
+Code quality	4/10	Some useful helpers exist, but there are console logs, swallowed errors, and unfinished screens.
+TypeScript	3/10	strict is enabled, but most code is JSX; build-time TypeScript errors are explicitly ignored in next.config.mjs:7.
+State & data handling	4/10	Search uses Redux async state and aborts stale requests, but auth/profile data is persisted and several failures become empty states.
+UI/UX polish	4/10	There are reusable cards, skeletons, and designed empty states, alongside blank routes, nonfunctional links, and a static earnings screen.
+Accessibility	3/10	Some controls have focus styling and labels, but several labels are unassociated, clickable elements are non-semantic, and modal/toast accessibility is incomplete.
+Performance	4/10	next/image optimization is disabled globally; no runtime performance evidence was collected.
+Security	3/10	The cookie uses HttpOnly, SameSite, and production Secure, but the signup form logs its password and the socket endpoint returns the cookie token.
+Testing	1/10	No test files or CI workflows were found; package.json has no test script.
+Production readiness	2/10	Type errors are ignored at build time; key auth, error-state, and operational gaps remain.
+Documentation/presentation	3/10	The README provides a useful overview, but its structure and setup guidance do not match the repository well.
+A senior reviewer would likely see junior-to-early-mid-level work: there is real product ambition and some sound Next.js patterns, but reliability, security boundaries, accessibility, and automated verification are not yet at a specialist-level standard.
+
+The five changes most likely to improve that impression: remove credential/PII logging; fix token and OAuth handling; make role and route authorization consistent; implement reliable API error states and fix broken flows; add type-checking, tests, and CI.
+
+4. Findings
+Priorities are ordered by impact. No Blocker or Critical finding was established from static review.
+
+ID	Part / Category	Type	File:line	Problem	Impact	Focused fix	Effort
+H1	Security / logging	Confirmed Bug	formsign.jsx:59, ProfileTab.jsx:152	Signup logs the entire form state, including the password. Profile code also logs submitted form data and payloads.	Credentials and personal data are exposed in browser/server logs.	Remove form/auth response logs; log only sanitized event metadata.	S
+H2	Security / token handling	Potential Risk	route.js:11	/api/auth/socket-token returns the authToken cookie value as JSON. This is the session token, not a separately scoped socket token.	JavaScript or an XSS issue can obtain a replayable bearer token, bypassing the intended HttpOnly protection.	Have the backend issue a short-lived, socket-scoped token; never return the cookie JWT.	M
+H3	Security / OAuth	Potential Risk	googlebtn.jsx:7, callback/page.jsx:136	The authorization request has no state parameter, and the callback does not validate one.	OAuth login-CSRF protection is not evident; backend/provider behavior needs verification.	Generate and store a one-time state, send it to Google, and validate it before exchanging the code.	
+H4	Product / settings	Confirmed Bug	ProfileTab.jsx:190, ProfileTab.jsx:220	The profile update uses a relative URL (api/backend/...), which resolves beneath /settings/; errors are caught and only logged.	Profile save can hit the wrong route and fail without telling the user.	Use /api/backend/... or the shared API client, then display/propagate failures.	
+H5	Auth / user journey	Confirmed Bug	formlogin.jsx:24	Successful login always navigates to /nx/findwork, regardless of account role.	Clients land on the freelancer experience.	Redirect according to response.user.role or let the role-aware proxy redirect from /.	
+H6	Security / route authorization	Potential Risk	proxy.js:9, proxy.js:15, proxy.js:51, proxy.js:106	Route groups are incomplete: /my-offers and /notifications are listed as protected but omitted from the matcher; /nx/projects/* is not listed as protected; role guards cover only a subset. Role is read from jwtDecode without signature verification.	Route-level access can be inconsistent. Backend authorization is essential and cannot be verified from this frontend audit.	Cover all protected routes and role boundaries; verify session signatures server-side, and enforce authorization in the backend too.	M
+H7	Product / settings	Confirmed Bug	settings/page.jsx:27, ProfileTab.jsx:23	Settings dereferences user.role, and ProfileTab dereferences user.image without a null guard.	A valid cookie with no rehydrated Redux user can crash the settings screen before /me finishes loading.	Render a loading/auth state until user exists; use optional access where appropriate.	S
+M1	Auth / onboarding	Potential Risk	callback/page.jsx:137, choose-role/page.jsx:82	Google’s new-user data is stored, but role selection routes to the regular /sign form; the visible flow does not call the existing Google completion endpoint.	First-time Google onboarding may ask for duplicate credentials or fail to complete. Confirm backend behavior.	Continue the Google flow with the stored profile and selected role, or remove unused flow state if the backend completes registration earlier.	M
+M2	Product / notifications	Confirmed Bug	notifications/page.jsx:3, NotificationNav.jsx:49	The notifications page is empty, and “See All Notifications” navigates to singular /notification, not /notifications.	The notification journey ends at a blank or missing page.	Implement the route and link to its actual path.	S
+M3	Product / data states	Confirmed Bug	dashboard/page.jsx:16, my-offers/page.jsx:19	Backend failures can become empty project/offer results; the offers fetch catches errors and returns no explicit error state.	Users may mistake an outage for “no projects/offers.”	Keep error and empty states distinct; provide retry and preserve loading/error information.	M
+M4	Product / forms	Confirmed Bug	TechnicalSettings.jsx:30	Pressing Enter in the skill field passes an undeclared skill identifier instead of skillInput.	Keyboard-based skill addition throws; selecting a suggestion may still work.	Pass the trimmed skillInput value.	S
+M5	Accessibility / forms	Confirmed Bug	InputGroup.jsx:4, formlogin.jsx:110, formlogin.jsx:112	Shared labels have no htmlFor/input id; login labels reference IDs that do not match the inputs.	Screen readers and label-click focus do not reliably associate fields and labels.	Add stable IDs and matching htmlFor; associate field errors with aria-describedby.	S
+M6	Accessibility / interaction	Confirmed Bug	ConversationItem.jsx:6, pageclient.jsx:15, Toast.jsx:8	Conversation rows are clickable divs; the offers dialog has no evident dialog semantics/focus management; toast has no live-region announcement.	Keyboard and screen-reader users may not discover or operate these interactions.	Use buttons/links, an accessible dialog primitive with Escape/focus handling, and role="status"/aria-live for toast updates.	M
+M7	Reliability / errors	Potential Risk	layout.jsx:52, findwork/page.jsx:10	No root error.jsx or global-error.jsx was found; the public project fetch throws on non-OK responses.	Backend errors may fall through to generic framework handling rather than a branded retry state.	Add root and relevant segment error boundaries with retry; handle expected API failures explicitly.	M
+M8	Engineering / quality gates	Potential Risk	next.config.mjs:7, package.json:5	Next build ignores TypeScript errors; scripts include no test or type-check command. No test files or CI workflow were found.	Type regressions can reach deployment without automated verification.	Re-enable build type checking; add a type-check/test script and CI gates.	M
+M9	Security / repo hygiene	Potential Risk	.gitignore:10	.gitignore excludes .env*.local, but .env is tracked. The observed variable names are public configuration names; this is not evidence that a secret is currently present.	Future credentials could be committed accidentally; current environment configuration is also coupled to the repo.	Stop tracking local .env, add .env.example with names/placeholders, and rotate any secret if one was ever committed.	S
+M10	Performance	Optional Improvement	next.config.mjs:10, findwork/page.jsx:3	Next Image optimization is globally disabled; project browsing fetches the complete project response before client-side filtering and “Load More.”	Image payload and large datasets can increase transfer/render cost as the marketplace grows.	Re-enable image optimization where compatible; paginate/filter at the API boundary.	M
+M11	Product / trust	Optional Improvement	earnings/page.jsx:31, pricing/page.jsx:98	Earnings uses a hard-coded empty array and disabled actions; pricing CTAs point to #.	Payment and pricing journeys look unfinished. The README also lists payment functionality as upcoming.	Clearly label unavailable features or wire the controls to real flows before marketing them.	M
+M12	Product / navigation	Potential Risk	NavItems.jsx:62, navbar.jsx:65	Footer links to /nx/post-job although only /nx/post-job/[step] exists. Desktop dropdowns reveal by hover only; several dropdown entries are plain text, not links.	Some navigation choices lead nowhere or are inaccessible by keyboard.	Link to a valid wizard step; implement focusable menus and make unavailable entries non-interactive labels.	S
+M13	SEO / localization	Optional Improvement	layout.jsx:26, layout.jsx:39	Only generic root metadata is defined; the document language is English. No sitemap/robots routes or legal/trust pages were found.	Public listing/profile pages have weak sharing/indexing metadata; locale and marketplace trust needs are incomplete.	Add per-route metadata, sitemap/robots, correct locale strategy, and privacy/terms/support routes before launch.	M
+M14	Documentation / presentation	Optional Improvement	README.md:109, README.md:169, package.json:2	README’s folder tree does not match this repository, setup instructions describe frontend and backend .env files without a frontend variable reference, and package name remains my-project.	Makes onboarding and portfolio review less credible.	Update setup, env-name list, scripts, architecture, status, and screenshots to match the actual app.	S
+5. Minimal fixes for High findings
+H1 — Stop logging credentials and personal data
+
+
+H2 — Do not expose the session JWT for sockets
+
+The response should contain a backend-issued, short-lived socket credential—not request.cookies.get("authToken"):
+
+
+issueShortLivedSocketToken represents a backend/server-side token exchange; that helper does not currently exist in the inspected code.
+
+H3 — Add OAuth state
+
+At authorization start:
+
+
+Before exchanging the callback code:
+
+
+H4 — Fix profile update URL and surface failures
+
+
+The endpoint spelling is left unchanged here; confirm it against the backend contract. The current catch should also set visible error state or rethrow so the caller can report failure.
+
+H5 — Redirect clients to the client dashboard
+
+
+Apply the same role-aware logic in the authentication effect so it does not subsequently redirect clients back to /nx/findwork.
+
+H6 — Make authorization coverage complete
+
+Add all protected route families to the matcher and role policy, then verify the JWT signature server-side. Decoding claims with jwtDecode alone must not be treated as authorization. Backend APIs must continue to enforce role and ownership independently.
+
+H7 — Guard settings until auth state is ready
+
+
+Then render ProfileTab; also guard its initial state for a missing user.
+
+6. What is already done well
+The auth cookie is configured as HttpOnly, SameSite=Lax, and Secure in production in server-auth.js:33.
+The API proxy has a fixed backend base URL and encodes dynamic path segments; no user-controlled proxy origin or obvious SSRF target was found in route.js:5.
+Search uses URL parameters, debouncing, and abortable requests in SearchPage.jsx:127.
+The job-post wizard persists a validated draft and reports storage failures in JobPostContext.jsx:16.
+Several data screens have loading skeletons and useful empty states; proposal and hiring pages use server-side fetch helpers and Suspense.
+React renders user strings as text in the reviewed screens; I found no dangerouslySetInnerHTML use in application source.
+7. Fix roadmap
+Security / data leaks — S–M: Remove credential and PII logging; replace socket JWT disclosure; implement OAuth state; verify and complete route authorization; untrack .env.
+Correctness / reliability — M: Fix profile URL and user-null crashes; correct role redirects and skill entry; distinguish API errors from empty data; add retry/error boundaries.
+Accessibility / UX — M–L: Associate labels, use semantic controls, repair notification and navigation paths, and make dialogs, toasts, and mobile filters keyboard/screen-reader accessible.
+Performance — M: Revisit global image optimization, server pagination, and client bundle/loading boundaries; measure before tuning.
+Tests / CI / docs — M: Restore type-checking, add focused auth/form/API tests, gate lint/typecheck/tests in CI, and rewrite setup/environment documentation.
+Polish — S–M: Complete pricing and earnings interactions or mark them unavailable; add route metadata, legal/trust pages, and consistent locale support.
+8. Manual verification checklist
+Static review cannot establish runtime behavior. Verify in a disposable local/staging environment:
+
+Run a production build and type-check after restoring the type-check gate; run lint and the new critical-flow tests.
+Complete client and freelancer signup/login, Google first-time/returning login, role selection, logout, and expired-session flows.
+Confirm unauthorized users cannot access protected routes; confirm clients and freelancers cannot cross into the other role’s screens or actions.
+Test project browse/detail/post/apply, proposal review, profile edit/upload, messaging, notifications, and settings with backend success, 401/403/404/500, slow responses, and backend downtime.
+Test keyboard-only navigation, visible focus, Escape behavior, focus return in dialogs, form errors, screen-reader announcements, and a screen-reader smoke test.
+Check responsive layouts at narrow phone widths, landscape, tablet, and large desktop; verify touch targets and fixed/sticky UI.
+Test socket reconnect, token expiry, duplicate/out-of-order messages, unread counts, logout cleanup, multiple tabs, and sending while disconnected.
+Run Lighthouse on key public and authenticated pages from a production build; record real results rather than infer scores from source.
+Confirm Cloudinary upload preset restrictions and allowed file size/type in the provider configuration.
+Review privacy/terms/support and account deletion/export requirements before inviting real users.
+No files were modified, and no build or tests were run.
+

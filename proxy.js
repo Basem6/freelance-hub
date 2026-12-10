@@ -1,122 +1,109 @@
 import { NextResponse } from 'next/server'
 import { jwtDecode } from 'jwt-decode'
 
-// صفحة الـ freelancer الرئيسية
 const FREELANCER_HOME = '/nx/findwork'
 const CLIENT_HOME = '/nx/client/dashboard'
 
-// صفحات الـ freelancer بس
-const freelancerOnly = ['/earnings','/profile']
+// Freelancer-only pages
+// NOTE: '/profile' blocks clients too (kept from your original). Confirm that's intended.
+const freelancerOnly = ['/earnings', '/profile', '/nx/findwork']
 
-// صفحات الـ client بس
-const clientOnly = ['/nx/client/dashboard','/nx/browse/talent' ,'/nx/post-job/title']
+// Client-only pages
+const clientOnly = ['/nx/client', '/nx/browse/talent', '/nx/post-job']
 
-// الصفحات المحمية (محتاجة توكن)
+// Pages that require a token
 const protectedRoutes = [
-    '/profile',
-    '/settings',
-    '/messages',
-    '/notifications',
-    '/earnings',
-    '/hire',
-    '/findworks',
-    '/nx/findwork',
-    '/nx/post-job',
-    '/nx/client/dashboard',
-    '/nx/browse/talent'
+'/profile',
+'/settings',
+'/messages',
+'/notifications',
+'/my-offers',
+'/earnings',
+'/hire',
+'/findworks',
+'/nx/findwork',
+'/nx/post-job',
+'/nx/client',
+'/nx/browse/talent',
+// '/nx/projects', // add if these pages must require login
 ]
 
-const authPages = ['/login', '/register']
+const authPages = ['/login', '/register', '/sign']
 
+// Matches whole path segments only: '/hire' matches '/hire' and '/hire/1', not '/hired'
+const matches = (routes, pathname) =>
+routes.some((route) => pathname === route || pathname.startsWith(route + '/'))
+
+const homeFor = (role) => {
+if (role === 'freelancer') return FREELANCER_HOME
+if (role === 'client') return CLIENT_HOME
+return '/'
+}
+
+// UX routing only. decoded.role is NOT verified here (no signature check),
+// so the backend must enforce authentication, role and ownership on every endpoint.
 export function proxy(request) {
-    const token = request.cookies.get('authToken')?.value
-    const { pathname } = request.nextUrl
+const token = request.cookies.get('authToken')?.value
+const { pathname } = request.nextUrl
 
-    const matches = (routes) => routes.some((route) => pathname.startsWith(route))
+const isProtectedRoute = matches(protectedRoutes, pathname)
+const isFreelancerRoute = matches(freelancerOnly, pathname)
+const isClientRoute = matches(clientOnly, pathname)
+const isAuthPage = authPages.includes(pathname)
+const isHomePage = pathname === '/'
 
-    const isProtectedRoute = matches(protectedRoutes)
-    const isFreelancerRoute = matches(freelancerOnly)
-    const isClientRoute = matches(clientOnly)
-    const isAuthPage = authPages.includes(pathname)
-    const isHomePage = pathname === '/' 
-    // صفحة محمية بدون توكن
-    if (isProtectedRoute && !token) {
-        return NextResponse.redirect(new URL('/login', request.url))
+if (isProtectedRoute && !token) {
+    return NextResponse.redirect(new URL('/login', request.url))
+}
+
+if (!token) return NextResponse.next()
+
+let decoded
+try {
+    decoded = jwtDecode(token)
+    if (decoded.exp && decoded.exp * 1000 <= Date.now()) {
+    throw new Error('Expired token')
     }
+} catch {
+    const response =
+    isAuthPage || isHomePage
+        ? NextResponse.next()
+        : NextResponse.redirect(new URL('/login', request.url))
+    response.cookies.delete('authToken')
+    return response
+}
 
-    if (token) {
-        let decoded;
+const userRole = decoded.role
 
-        try {
-            decoded = jwtDecode(token)
+if (userRole === 'client' && isFreelancerRoute) {
+    return NextResponse.redirect(new URL(CLIENT_HOME, request.url))
+}
+if (userRole === 'freelancer' && isClientRoute) {
+    return NextResponse.redirect(new URL(FREELANCER_HOME, request.url))
+}
 
-            if (decoded.exp && decoded.exp * 1000 <= Date.now()) {
-                throw new Error('Expired token')
-            }
-        } catch (error) {
-            console.error('Invalid token:', error)
+// Logged-in users: home page and auth pages go to their dashboard
+if (isHomePage || isAuthPage) {
+    return NextResponse.redirect(new URL(homeFor(userRole), request.url))
+}
 
-            const response = isAuthPage || isHomePage
-                ? NextResponse.next()
-                : NextResponse.redirect(new URL('/login', request.url))
-
-            response.cookies.delete('authToken')
-            return response
-        }
-
-        const userRole = decoded.role
-        // Client بيحاول يدخل صفحات الـ Freelancer
-        if (userRole === 'client' && isFreelancerRoute) {
-            return NextResponse.redirect(new URL(CLIENT_HOME, request.url))
-        }
-
-        // Freelancer بيحاول يدخل صفحات الـ Client
-        if (userRole === 'freelancer' && isClientRoute) {
-            return NextResponse.redirect(new URL(FREELANCER_HOME, request.url))
-        }
-
-        // Freelancer على الصفحة الرئيسية → findwork
-        if (userRole === 'freelancer' && isHomePage) {
-            return NextResponse.redirect(new URL(FREELANCER_HOME, request.url))
-        }
-         // Freelancer على الصفحة الرئيسية → findwork
-        if (userRole === 'client' && isHomePage) {
-            return NextResponse.redirect(new URL(CLIENT_HOME, request.url))
-        }
-        // مسجل دخول وبيفتح login/register
-        if (isAuthPage) {
-            let target;
-            if(userRole==="freelancer"){
-                target=FREELANCER_HOME
-            }
-            else if(userRole==="client"){
-                target=CLIENT_HOME
-            }
-            else{
-                target="/"
-            }
-            return NextResponse.redirect(new URL(target, request.url))
-        }
-    }
-
-    return NextResponse.next()
+return NextResponse.next()
 }
 
 export const config = {
-    matcher: [
-        '/', // ضروري عشان الـ middleware يشتغل على الرئيسية
-        '/profile',
-        '/settings',
-        '/login',
-        '/register',
-        '/my-works/:path*',
-        '/messages/:path*',
-        '/earnings/:path*',
-        '/hire/:path*',
-        '/nx/post-job/title',
-        '/nx/client/dashboard',
-        '/findwork/:path*',
-        '/findworks/:path*',
-        '/nx/:path*',
-    ],
+matcher: [
+    '/',
+    '/login',
+    '/register',
+    '/sign',
+    '/profile/:path*',
+    '/settings/:path*',
+    '/messages/:path*',
+    '/notifications/:path*',
+    '/my-offers/:path*',
+    '/earnings/:path*',
+    '/hire/:path*',
+    '/findworks/:path*',
+    '/nx/:path*',
+],
 }
