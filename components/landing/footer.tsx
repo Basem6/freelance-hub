@@ -3,7 +3,7 @@ import { LINK_GROUPS } from '@/app/lib/constants/NavItems'
 
 export function Footer() {
   return (
-    <footer className="bg-font-primary/90 text-primary">
+    <footer className="bg-font-primary rounded-t-xl text-primary">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-10">
         <div className="grid gap-12 border-b border-primary/15 pb-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))] lg:gap-10">
           <div className="sm:col-span-2 lg:col-span-1">

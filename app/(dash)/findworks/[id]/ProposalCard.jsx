@@ -12,7 +12,7 @@ export function ProposalCard({ proposal, project, user, isMenuOpen, onToggleMenu
   return (
     <motion.div
       
-      className="group md:p-5 p-2 border border-gray-100 hover:border-orange-200 rounded-xl hover:shadow-md  transition-all bg-white relative"
+      className="group md:p-5 p-2 border border-gray-100  rounded-md  bg-white relative"
     >
 
       {/* Match */}
@@ -23,7 +23,7 @@ export function ProposalCard({ proposal, project, user, isMenuOpen, onToggleMenu
         </span>
         
         <div className="relative">
-          <button type="button" aria-label={`Actions for ${freelancer?.fullName || "freelancer"}`} aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={onToggleMenu} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-orange-50 hover:text-[#FF7A00] focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30">
+          <button type="button" aria-label={`Actions for ${freelancer?.fullName || "freelancer"}`} aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={onToggleMenu} className="inline-flex h-8 w-8 items-center cursor-pointer justify-center rounded-full text-gray-500 transition hover:bg-orange-50 hover:text-[#FF7A00] focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30">
             <MoreHorizontal className="h-5 w-5" />
           </button>
           <AnimatePresence>

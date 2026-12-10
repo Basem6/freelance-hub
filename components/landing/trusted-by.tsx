@@ -15,7 +15,7 @@ const COMPANIES = [
 
 export function TrustedBy() {
   return (
-    <section className="border-y border-border/60 bg-muted/30 py-14">
+    <section className="bg-muted/30 py-14">
       <div className="mx-auto max-w-6xl px-4">
         <Reveal>
           <p className="text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">

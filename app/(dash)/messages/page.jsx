@@ -372,7 +372,7 @@ export default function MessagesPage() {
                 placeholder="Search conversations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30 focus:border-[#FF7A00]"
+                className="w-full pl-9 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/30 focus:border-black/70 transition-all"
               />
             </div>
           </div>
@@ -478,7 +478,7 @@ export default function MessagesPage() {
                       }}
                       placeholder="Type a message..."
                       rows={1}
-                      className="w-full px-4 py-3 text-sm bg-gray-50 border border-gray-200 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30 focus:border-[#FF7A00] leading-relaxed max-h-28 overflow-y-auto"
+                      className="w-full px-4 py-3 text-sm bg-gray-50 border border-gray-200 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-black/30 focus:border-black/70 transition-all leading-relaxed max-h-28 overflow-y-auto"
                       style={{ minHeight: '48px' }}
                     />
                   </div>

@@ -18,7 +18,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setSettingsType('personal')}
-                className={`w-full rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-all sm:w-auto ${settingsType === 'personal'
+                className={`w-full cursor-pointer rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-all sm:w-auto ${settingsType === 'personal'
                   ? 'bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20'
                   : 'bg-transparent text-gray-600 hover:bg-gray-50 hover:text-[#111111]'}`}
               >
@@ -28,7 +28,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setSettingsType('technical')}
-                className={`w-full rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-all sm:w-auto ${settingsType === 'technical'
+                className={`w-full cursor-pointer rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-all sm:w-auto ${settingsType === 'technical'
                   ? 'bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20'
                   : 'bg-transparent text-gray-600 hover:bg-gray-50 hover:text-[#111111]'}`}
               >

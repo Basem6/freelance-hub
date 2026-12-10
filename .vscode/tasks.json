@@ -1,0 +1,42 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Clean pnpm files and npm install",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$ErrorActionPreference='Stop'; foreach ($name in @('node_modules','pnpm-lock.yaml','package-lock.json')) { $target = Join-Path (Get-Location).Path $name; if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force; Write-Output \"DELETED $name\" } else { Write-Output \"NOT_FOUND $name\" } }; Write-Output '--- npm install ---'; npm install; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Remove project node_modules",
+			"type": "shell",
+			"command": "Remove-Item",
+			"args": [
+				"-LiteralPath",
+				"node_modules",
+				"-Recurse",
+				"-Force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install npm dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

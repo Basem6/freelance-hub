@@ -1,41 +1,12 @@
 'use client';
 import api from '@/app/utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-Briefcase, Clock, CheckCircle, XCircle, ChevronRight,
-Search, DollarSign, Calendar, Eye, X,
-TrendingUp, Send, Star
-} from 'lucide-react';
+import {Briefcase, ChevronRight,Search, DollarSign, Calendar, Eye, X,TrendingUp, Send} from 'lucide-react';
 import { timeAgo } from '../../utils/handletime';
 import { useState } from 'react';
+import { STATUS_CONFIG } from '../../lib/constants/status_config';
 
-const STATUS_CONFIG = {
-pending: {
-    label: 'Pending',
-    color: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-    dot: 'bg-yellow-400',
-    icon: Clock,
-},
-accepted: {
-    label: 'Accepted',
-    color: 'bg-green-100 text-green-700 border-green-200',
-    dot: 'bg-green-400',
-    icon: CheckCircle,
-},
-rejected: {
-    label: 'Rejected',
-    color: 'bg-red-100 text-red-700 border-red-200',
-    dot: 'bg-red-400',
-    icon: XCircle,
-},
-withdrawn: {
-    label: 'Withdrawn',
-    color: 'bg-gray-100 text-gray-700 border-gray-200',
-    dot: 'bg-gray-400',
-    icon: XCircle,
-},
-};
-/* ─────────── Detail Modal ─────────── */
+
 function OfferDetailModal({ offer, onClose, onWithdraw }) {
 const cfg = STATUS_CONFIG[offer?.status];
 const Icon = cfg.icon;
@@ -242,7 +213,7 @@ return (
                 placeholder="Search offers..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30 focus:border-[#FF7A00]"
+                className="w-full pl-9 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/30 focus:border-black/70 transition-all"
             />
             </div>
         </div>

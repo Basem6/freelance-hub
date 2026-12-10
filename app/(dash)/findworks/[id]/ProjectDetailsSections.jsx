@@ -73,7 +73,7 @@ export function ProjectSummaryCard({
 
                   <button
                     onClick={() => setIsBookmarked(!isBookmarked)}
-                    className={`p-2.5 rounded-full border transition-all ${
+                    className={`p-2.5 cursor-pointer rounded-full border transition-all ${
                       isBookmarked
                         ? "bg-orange-50 border-orange-200 text-[#FF7A00]"
                         : "hover:bg-gray-50 border-gray-200 text-gray-600 hover:border-gray-300"
@@ -402,10 +402,8 @@ export function ProjectDetailsSidebar({
                 {user?.role === "freelancer"  ? (
 
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
                     onClick={() => setShowProposal(true)}
-                    className="w-full py-3.5 px-4 bg-gradient-to-r from-[#da710f] to-orange-500 hover:from-orange-600 hover:to-orange-500 text-white rounded-xl font-bold text-base  transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3.5 px-4 bg-orange-500 hover:opacity-70 cursor-pointer text-white rounded-md text-base  transition-all flex items-center justify-center gap-2"
                   >
                     Submit a Proposal
                   </motion.button>
@@ -413,10 +411,8 @@ export function ProjectDetailsSidebar({
                 ) : user?.role === "client" && user._id != project?.clientId._id ? (
 
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
                     onClick={() => router.push(`/messages?userId=${project?.clientId._id|| project?.client?._id}`)}
-                    className="w-full py-3.5 px-4 bg-gradient-to-r from-[#FF7A00] to-orange-500 hover:from-orange-600 hover:to-orange-500 text-white rounded-xl font-bold text-base  transition-all"
+                    className="w-full py-3.5 px-4 bg-orange-500 hover:opacity-70 cursor-pointer text-white rounded-xl font-bold text-base  transition-all"
                   >
                     Send a Message
                   </motion.button>
@@ -434,7 +430,7 @@ export function ProjectDetailsSidebar({
                 initial="hidden"
                 animate="visible"
                 transition={{ delay: 0.1 }}
-                className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm"
+                className="bg-white rounded-2xl p-6 border border-gray-100 "
               >
 
                 <h3 className="font-bold text-gray-900 mb-4">

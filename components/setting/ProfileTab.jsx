@@ -329,7 +329,7 @@ return (
         <InputGroup label="phone" name="phone" type='number' value={formData.phone} onChange={handleChange} />
         </div>
         <div className="pt-4 flex items-center gap-4">
-        <button disabled={loading}  onClick={onsubmit} className={`px-8 py-3 flex  gap-4 items-center bg-gradient-to-r from-[#FF7A00] to-orange-500 hover:opacity-65 text-white font-semibold rounded-xl shadow-md shadow-orange-500/20 transition-all  md:w-auto`+`${loading?"pointer-events-none opacity-80 md:w-auto cursor-not-allowed":"cursor-pointer opacity-100 pointer-events-auto"}`}>
+        <button disabled={loading}  onClick={onsubmit} className={`px-8 cursor-pointer py-3 flex  gap-4 items-center bg-gradient-to-r from-[#FF7A00] to-orange-500 hover:opacity-65 text-white font-semibold rounded-xl shadow-md shadow-orange-500/20 transition-all  md:w-auto`+`${loading?"pointer-events-none opacity-80 md:w-auto cursor-not-allowed":"cursor-pointer opacity-100 pointer-events-auto"}`}>
         <span>Save Changes</span>
         {loading&&
         <span><Loader></Loader></span>

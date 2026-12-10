@@ -4,6 +4,7 @@ import { useShowToast } from '@/app/hooks/showToast';
 import { useAppSelector , useAppDispatch } from '@/app/lib/hooks';
 import { handleRemoveSkill } from '@/app/utils/Skills/removeskill';
 import { handleAddSkill } from '@/app/utils/Skills/addskill';
+import { InputGroup } from '@/components/ui/InputGroup';
 import { updateTechnicalData } from '@/app/lib/Features/technicalData';
 import { useState } from 'react';
 import { specialtyOptions } from '../../app/lib/constants/specialtyOptions';
@@ -101,14 +102,7 @@ return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
             <label className="block text-sm font-semibold text-gray-700">Major</label>
-            <input
-            type="text"
-            name="major"
-            value={technicalData?.major}
-            onChange={handleChange}
-            placeholder="Computer Science"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30 focus:border-[#FF7A00] transition-all bg-gray-50 focus:bg-white"
-            />
+            <InputGroup className="w-full"   name="major"  placeholder="Computer Science" value={technicalData?.major} onChange={handleChange} />
         </div>
 
         <div className="space-y-1.5">
@@ -127,15 +121,7 @@ return (
         <div className="space-y-1.5">
         <label className="block text-sm font-semibold text-gray-700">Skills</label>
         <div className="relative">
-            <input
-            type="text"
-            value={skillInput}
-            onChange={(e) => setSkillInput(e.target.value)}
-            onKeyDown={handleSkillKeyDown}
-            placeholder="Search skills like React, MongoDB or UI/UX"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30 focus:border-[#FF7A00] transition-all bg-gray-50 focus:bg-white"
-            />
-
+            <InputGroup   placeholder="Search skills like React, MongoDB or UI/UX"    value={skillInput} onKeyDown={handleSkillKeyDown} onChange={(e) => setSkillInput(e.target.value)} className="w-full" />
             {filteredSuggestions.length > 0 && (
             <div className="absolute z-10 mt-2 w-full rounded-xl border border-gray-200 bg-white p-2 max-h-55 no-scrollbar overflow-scroll">
                 {filteredSuggestions.map((skill) => (
@@ -151,7 +137,7 @@ return (
                     showToast,
                     })
                 }
-                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-[#FFF4E8] hover:text-[#FF7A00]"
+                    className="flex w-full items-center  rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-[#FFF4E8] hover:text-[#FF7A00]"
                 >
                     {skill}
                 </button>
@@ -173,7 +159,7 @@ return (
                     dispatch,
                 })
                 }
-                className="text-[#FF7A00] transition-opacity hover:opacity-70"
+                className="text-[#FF7A00] cursor-pointer transition-opacity hover:opacity-70"
                 >
                 ×
                 </button>
@@ -190,12 +176,12 @@ return (
             value={technicalData?.bio}
             onChange={handleChange}
             placeholder="Write a short professional summary about the user..."
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30 focus:border-[#FF7A00] transition-all bg-gray-50 focus:bg-white resize-none"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/30 focus:border-black/70 transition-all bg-gray-50 focus:bg-white resize-none"
         />
         </div>
 
         <div className="flex items-center gap-4">
-        <button  onClick={(e)=>handleSubmit(e)} className={`px-8 py-3 flex  gap-4 items-center bg-gradient-to-r from-[#FF7A00] to-orange-500 hover:opacity-65 text-white font-semibold rounded-xl shadow-md shadow-orange-500/20 transition-all  md:w-auto`+`${loading?"pointer-events-none opacity-80 md:w-auto cursor-not-allowed":"cursor-pointer opacity-100 pointer-events-auto"}`}>
+        <button  onClick={(e)=>handleSubmit(e)} className={`px-8 py-3 flex cursor-pointer  gap-4 items-center bg-gradient-to-r from-[#FF7A00] to-orange-500 hover:opacity-65 text-white font-semibold rounded-xl shadow-md shadow-orange-500/20 transition-all  md:w-auto`+`${loading?"pointer-events-none opacity-80 md:w-auto cursor-not-allowed":"cursor-pointer opacity-100 pointer-events-auto"}`}>
         <span>Save Changes</span>
         {loading&&
         <span><Loader></Loader></span>

@@ -9,15 +9,10 @@ import Radio from "@/components/ui/rating"
 import {timeAgo} from "@/app/utils/handletime"
 import FindWorkAside from "@/app/(dash)/nx/findwork/FindWorkAside"
 import { useAppSelector } from '@/app/lib/hooks'
+import { STATUS_LABELS } from '@/app/lib/constants/status_config'
 
-const STATUS_LABELS = {
-open: 'Open',
-in_progress: 'In Progress',
-closed: 'Closed',
-}
 
 function ProjectCard({ project: p }: { project: any }) {
-const [bookmarked, setBookmarked] = useState(false)
 const skills = p.skills || []
 const shown = skills.slice(0, 5)
 return (

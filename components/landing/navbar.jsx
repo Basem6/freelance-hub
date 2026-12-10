@@ -90,7 +90,7 @@ return (
 
               {/* Hire Dropdown */}
               {index === 2 && (
-                <div className="absolute top-full right-0 z-50 hidden w-60 rounded-lg bg-white text-black shadow-lg group-hover:block">
+                <div className="absolute top-full right-0 z-50 hidden w-60 rounded-lg bg-primary text-font-primary shadow-lg group-hover:block">
                   <ul className="flex flex-col">
                     <li className="rounded-t-md hover:bg-gray-100">
                       <a

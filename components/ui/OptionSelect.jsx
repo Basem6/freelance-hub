@@ -90,10 +90,10 @@ return (
     >
     {/* Button / Search */}
     <div
-        className={`flex w-full items-center rounded-xl border bg-gray-50 px-4 py-2.5 text-sm font-medium transition-all ${
+        className={`flex w-full items-center rounded-md border bg-gray-50 px-4 py-2.5 text-sm font-medium transition-all ${
         isOpen
-            ? 'border-[#FF7A00] bg-white ring-2 ring-[#FF7A00]/20'
-            : 'border-gray-200 hover:border-[#FF7A00] hover:bg-white'
+            ? 'border-black/60 bg-white ring-2 ring-black/20'
+            : 'border-gray-200 hover:border-black/30 hover:bg-white'
         } ${buttonClassName}`}
     >
         {isOpen && isSearch ? (
