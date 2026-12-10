@@ -11,8 +11,6 @@ const COMPANIES = [
   'Meridian',
 ]
 
-
-
 export function TrustedBy() {
   return (
     <section className="bg-muted/30 py-14">

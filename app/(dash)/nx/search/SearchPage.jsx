@@ -256,17 +256,6 @@ export default function SearchPage({ initialType = "freelancers" }) {
         dispatch(clearSearchResults());
     }, [dispatch]);
 
-    function changeType(nextType) {
-        updateParams({
-            type: nextType,
-            sort: nextType === "freelancers" ? "rate:asc" : "createdAt:desc",
-            minRate: null,
-            maxRate: null,
-            minBudget: null,
-            maxBudget: null,
-        }, true);
-    }
-
     return (
         <main className="mx-auto w-full md:pt-15   max-w-7xl p-4 sm:px-6 lg:px-8">
 

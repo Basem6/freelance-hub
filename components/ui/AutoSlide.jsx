@@ -5,15 +5,15 @@ const INTERVAL = 3000; // ms per slide
 /* Each icon is an inline SVG that visually explains the project type */
 const icons = {
 cart: (
-    <img  className="h-full w-full" src={'/avatars/undraw_annotated_1zxd.svg'}>
+    <img  className="h-full w-full" src={'/photoMeaning/undraw_annotated_1zxd.svg'}>
     </img>
 ),
 users: (
-    <img  className="h-full w-full" src={'/avatars/undraw_mail-sent_dagx.svg'}>
+    <img  className="h-full w-full" src={'/photoMeaning/undraw_mail-sent_dagx.svg'}>
     </img>
 ),
 sparkle: (
-    <img  className="h-full w-full" src={'/avatars/undraw_done_erdp.svg'}>
+    <img  className="h-full w-full" src={'/photoMeaning/undraw_done_erdp.svg'}>
     </img>
 ),
 };

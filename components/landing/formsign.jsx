@@ -1,157 +1,206 @@
 "use client";
 import Link from "next/link";
-import { useState } from 'react';
-import { cn } from "@/app/lib/utils"
-import { buttonVariants } from "../../components/ui/button.tsx"
-import styled from 'styled-components';
-import { useRouter } from "next/navigation";
-import { useAppDispatch } from "../../app/lib/hooks";
-import { setUser } from "../../app/lib/Features/authSlice.js";
-import { useSearchParams } from "next/navigation";
-import { useShowToast } from "../../app/hooks/showToast.js";
-import OptionSelect from '@/components/ui/OptionSelect';
-import { countryOptions } from '@/app/lib/constants/countryOptions';
-import { Mail ,Loader ,LockKeyhole , UserRound } from "lucide-react";
-import GoogleBtn from "../ui/googlebtn.jsx";
-import { handleChange } from "../../app/utils/handleChange.js";
+import { useId, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import styled from "styled-components";
+import { Mail, Loader, LockKeyhole, UserRound } from "lucide-react";
+
+import { cn } from "@/app/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { useAppDispatch } from "@/app/lib/hooks";
+import { setUser } from "@/app/lib/Features/authSlice";
+import { useShowToast } from "@/app/hooks/showToast";
+import { handleChange } from "@/app/utils/handleChange";
+import OptionSelect from "@/components/ui/OptionSelect";
+import GoogleBtn from "@/components/ui/googlebtn";
+import { countryOptions } from "@/app/lib/constants/countryOptions";
+
+const ALLOWED_ROLES = ["client", "freelancer"]; // confirm the exact values with your backend
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const Formsign = () => {
   const searchParams = useSearchParams();
-  const role = searchParams.get("role");
-  const dispatch = useAppDispatch()
+  const roleParam = searchParams.get("role");
+  const role = ALLOWED_ROLES.includes(roleParam) ? roleParam : null;
+
+  const dispatch = useAppDispatch();
   const router = useRouter();
-  const showToast = useShowToast()
-  const [ loading,setLoading] = useState(false);
+  const showToast = useShowToast();
+  const uid = useId();
+
+  const [loading, setLoading] = useState(false);
   const [data, setData] = useState({
-      userName: "",
-      email: "",
-      password: "",
-      country:"",
-      activeRole:role,
+    userName: "",
+    email: "",
+    password: "",
+    country: "",
+    activeRole: role,
   });
-  const handleSubmit =  async (e) => {
-      e.preventDefault();
 
-      // Validation
-      if (!data.userName.trim()) {
-      showToast({message:"please entre the name",type:"warning"})
-      return;
-      }
+  const validate = () => {
+    if (!role) return "Please choose an account type first";
+    if (!data.userName.trim()) return "Please enter your name";
+    if (!data.country.trim()) return "Please select your country";
+    if (!data.email.trim()) return "Please enter your email";
+    if (!EMAIL_REGEX.test(data.email.trim())) return "Please enter a valid email";
+    if (!data.password) return "Please enter a password";
+    if (data.password.length < 6) return "The password must be at least 6 characters";
+    return null;
+  };
 
-      if (!data.country.trim()) {
-      showToast({message:"please entre the country",type:"warning"})
-      return;
-      }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (loading) return; // prevent double submit
 
-      if (!data.email.trim()) {
-      showToast({message:"please entre the email",type:"warning"})
+    const error = validate();
+    if (error) {
+      showToast({ message: error, type: "warning" });
       return;
-      }
+    }
 
-      if (!data.password) {
-      showToast({message:"please entre the password",type:"warning"})
-      return;
-      }
-
-      if (data.password.length < 6) {
-      showToast({message:"the password must be at least 6 char",type:"warning"})
-      return;
-      }
-      console.log(data)
-      setLoading(true);
-      try {
-      const res = await fetch('/api/auth/register', {
-          method: "POST",
-          headers: {
-          'Content-Type': 'application/json',
-          },
-          credentials: "include",
-          body: JSON.stringify({
-          fullName:data.userName,
-          country:data.country,
-          email: data.email,
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          fullName: data.userName.trim(),
+          country: data.country,
+          email: data.email.trim(),
           password: data.password,
-          role:data.activeRole
-          }),
+          role,
+        }),
       });
 
-      const response = await res.json();
-      console.log(response);
+      let response = null;
+      try {
+        response = await res.json();
+      } catch {
+        // non-JSON response, handled below
+      }
 
-      if (res.ok) {
-          showToast({message:"Account created successfully",type:"sucess"});
-          dispatch(setUser(response.user));
-          setTimeout(() => {
-          router.push("/");
-          }, 200);
+      if (res.ok && response?.user) {
+        showToast({ message: "Account created successfully", type: "success" });
+        dispatch(setUser(response.user));
+        router.push("/");
       } else {
-          showToast({message:response.message||"worng in login",type:"warning"})
+        showToast({
+          message: response?.message || "Could not create the account",
+          type: "warning",
+        });
       }
-      } catch (error) {
-      console.error(error);
-      showToast({message:"error in connection",type:"error"})
+    } catch {
+      showToast({ message: "Connection error. Please try again.", type: "error" });
+    } finally {
       setLoading(false);
-      } finally {
-      setLoading(false);
-      }
+    }
   };
+
   return (
     <StyledWrapper>
-      <form className="form md:w-130 w-full mt-10 md:border md:border-gray-600/20 flex flex-col gap-2 bg-[#ffffff]  rounded-sm py-5 px-10" onSubmit={handleSubmit} >
-      <h1 className="md:text-2xl text-xl text-center text-[#111111] mb-4">Sign up to find work you love</h1>
+      <form
+        className="form md:w-130 w-full mt-10 md:border md:border-gray-600/20 flex flex-col gap-2 bg-[#ffffff] rounded-sm py-5 px-10"
+        onSubmit={handleSubmit}
+      >
+        <h1 className="md:text-2xl text-xl text-center text-[#111111] mb-4">
+          Sign up to find work you love
+        </h1>
+
         <div className="flex-column">
-          <label>Name </label>
+          <label htmlFor={`${uid}-name`}>Name</label>
         </div>
         <div className="inputForm">
-          <UserRound strokeWidth={1} />
-          <input type="text" className="input" name="userName" value={data.userName} onChange={(e)=>handleChange(e , setData)} placeholder="Enter your Name" />
+          <UserRound strokeWidth={1} aria-hidden="true" />
+          <input
+            id={`${uid}-name`}
+            type="text"
+            className="input"
+            name="userName"
+            autoComplete="name"
+            value={data.userName}
+            onChange={(e) => handleChange(e, setData)}
+            placeholder="Enter your Name"
+          />
         </div>
+
         <div className="flex-column">
-          <label>Email </label>
+          <label htmlFor={`${uid}-email`}>Email</label>
         </div>
         <div className="inputForm">
-          <Mail strokeWidth={1} />
-          <input type="email" className="input" onChange={(e)=>handleChange(e , setData)} name="email" value={data.email} placeholder="Enter your Email" />
+          <Mail strokeWidth={1} aria-hidden="true" />
+          <input
+            id={`${uid}-email`}
+            type="email"
+            className="input"
+            name="email"
+            autoComplete="email"
+            value={data.email}
+            onChange={(e) => handleChange(e, setData)}
+            placeholder="Enter your Email"
+          />
         </div>
+
         <div className="flex-column">
-          <label>Password </label>
+          <label htmlFor={`${uid}-password`}>Password</label>
         </div>
         <div className="inputForm">
-          <LockKeyhole strokeWidth={1} />
-          <input type="password" className="input" onChange={(e)=>handleChange(e , setData)} name="password" value={data.password} placeholder="Enter your Password" />
+          <LockKeyhole strokeWidth={1} aria-hidden="true" />
+          <input
+            id={`${uid}-password`}
+            type="password"
+            className="input"
+            name="password"
+            autoComplete="new-password"
+            value={data.password}
+            onChange={(e) => handleChange(e, setData)}
+            placeholder="Enter your Password"
+          />
         </div>
-          <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">Country</label>
-              <OptionSelect
-              value={data.country}
-              options={countryOptions}
-              placeholder="Select a country"
-              onChange={(country) => setData((prev) => ({ ...prev, country }))}
-              isSearch={true}
-              />
-          </div>
-        <button disabled={loading} 
-            className={cn(
-                buttonVariants({ variant: 'default' }),
-                'h-10 px-4 flex gap-2 items-center text-primary hover:bg-black/70 mt-3 bg-secondary-foreground min-w-full  sm:inline-flex' , loading ? 'opacity-50 cursor-no-drop' : 'opacity-100 cursor-pointer' ,
-          )}>
-          <div className='flex justify-center items-center gap-2'>
-          <div>Sign Up</div>
-          <div>{loading ? <Loader size={16} className="animate-spin" /> : ""}</div>
+
+        <div className="space-y-1.5">
+          <label className="block text-sm font-semibold text-gray-700">Country</label>
+          <OptionSelect
+            value={data.country}
+            options={countryOptions}
+            placeholder="Select a country"
+            onChange={(country) => setData((prev) => ({ ...prev, country }))}
+            isSearch={true}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className={cn(
+            buttonVariants({ variant: "default" }),
+            "h-10 px-4 flex gap-2 items-center text-primary hover:bg-black/70 mt-3 bg-secondary-foreground min-w-full sm:inline-flex",
+            loading ? "opacity-50 cursor-not-allowed" : "opacity-100 cursor-pointer"
+          )}
+        >
+          <div className="flex justify-center items-center gap-2">
+            <div>Sign Up</div>
+            {loading && <Loader size={16} className="animate-spin" aria-hidden="true" />}
           </div>
         </button>
+
         <div className="flex min-w-full justify-center items-center py-4.5">
-        <span className="or text-sm absolute">Or</span>
+          <span className="or text-sm absolute">Or</span>
         </div>
-        <div>
         <div className="min-w-full flex justify-center">
-        <GoogleBtn></GoogleBtn>
+          <GoogleBtn />
         </div>
-        </div>
-        <p className="p">Already have a account? <Link className="span" href='/login'>login</Link></p>
+
+        <p className="p">
+          Already have an account?{" "}
+          <Link className="span" href="/login">
+            Log in
+          </Link>
+        </p>
       </form>
     </StyledWrapper>
   );
-}
+};
 
 const StyledWrapper = styled.div`
   ::placeholder {
@@ -240,6 +289,7 @@ const StyledWrapper = styled.div`
 
   .btn:hover {
     border: 1px solid #2d79f3;
-  }`;
+  }
+`;
 
 export default Formsign;
