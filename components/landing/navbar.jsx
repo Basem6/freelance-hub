@@ -7,12 +7,16 @@ import MobNav from "./mobNav"
 
 export function Navbar() {  
 return (
-  <header className="fixed bg-primary min-w-full inset-x-0 top-0 z-50 pt-1.5 rounded-b-lg">
+  <header className="fixed bg-primary min-w-full inset-x-0 top-0 z-50  rounded-b-lg">
     <div
-      className={cn('flex w-full px-2   md:px-4xl items-center justify-between rounded-2xl  py-2  transition-all duration-300')}
+      className={cn('flex w-full px-2  md:px-4xl items-center justify-between rounded-2xl  py-2  transition-all duration-300')}
     >
       <a href="#" className="flex items-center w-fit" aria-label="FreelanceHub home">
-        <span className="text-lg font-semibold tracking-tight font-sans text-font-primary">HEMMA</span>
+        <img
+          src="/Hemma.svg"
+          alt="FreelanceHub Logo"
+          className="size-15 scale-110"
+        />
       </a>
 
       <nav className="hidden text-font-primary  w-fit items-center gap-1 md:flex" aria-label="Primary">
@@ -64,7 +68,7 @@ return (
               {index === 1 && (
                 <div className="absolute top-full right-0 z-50 hidden w-60 rounded-lg bg-white text-black shadow-lg group-hover:block">
                   <ul className="flex flex-col">
-                    <li className="rounded-t-md hover:bg-gray-100">
+                    <li className="rounded-t-lg hover:bg-gray-100">
                       <a
                         href={`/nx/search?type=jobs&sort=createdAt%3Aasc&page=1`}
                         className="flex items-center gap-3 px-4 py-2"
@@ -77,11 +81,11 @@ return (
                       <p className="text-sm">Saved Jobs</p>
                     </li>
 
-                    <li className="flex cursor-pointer items-center gap-3 border-b border-gray-200 px-4 py-2 hover:bg-gray-100">
+                    <li className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-gray-100">
                       <p className="text-sm">Proposals and offers</p>
                     </li>
 
-                    <li className="flex cursor-pointer items-center gap-3 rounded-b-md px-4 py-2 hover:bg-gray-100">
+                    <li className="flex cursor-pointer items-center gap-3 rounded-b-lg px-4 py-2 hover:bg-gray-100">
                       <p className="text-sm">Completed Jobs</p>
                     </li>
                   </ul>
@@ -92,7 +96,7 @@ return (
               {index === 2 && (
                 <div className="absolute top-full right-0 z-50 hidden w-60 rounded-lg bg-primary text-font-primary shadow-lg group-hover:block">
                   <ul className="flex flex-col">
-                    <li className="rounded-t-md hover:bg-gray-100">
+                    <li className="rounded-t-lg hover:bg-gray-100">
                       <a
                         href="/nx/search"
                         className="flex items-center gap-3 px-4 py-2"
@@ -107,7 +111,7 @@ return (
                       <p className="text-sm">Active contracts</p>
                     </li>
 
-                    <li className="flex cursor-pointer items-center gap-3 rounded-b-md px-4 py-2 hover:bg-gray-100">
+                    <li className="flex cursor-pointer items-center gap-3 rounded-b-lg px-4 py-2 hover:bg-gray-100">
                       <p className="text-sm">All contracts</p>
                     </li>
                   </ul>

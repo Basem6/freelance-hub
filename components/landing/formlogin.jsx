@@ -109,17 +109,17 @@ return (
         <div className="input_container">
         <label className="input_label" htmlFor="email_field">Email</label>
         <User  strokeWidth={1.1} className="icon" />
-        <input placeholder="email" title="Inpit title" className="input_field focus:ring-1 focus:ring-black/60" value={data.email} name="email" onChange={(e)=>handleChange(e , setData)} type="email" id="email" />
+        <input placeholder="email"  className="input_field focus:ring-1 focus:ring-black/60" value={data.email} name="email" onChange={(e)=>handleChange(e , setData)} type="email" id="email" />
         </div>
         <div className="input_container">
         <label className="input_label" htmlFor="password_field">Password</label>
         <LockKeyhole  strokeWidth={1.1} className="icon" />
-        <input placeholder="Password" title="Inpit title" className="input_field focus:ring-1 focus:ring-black/60" value={data.password} name="password" onChange={(e)=>handleChange(e , setData)} type="password" id="password" />
+        <input placeholder="Password"  className="input_field focus:ring-1 focus:ring-black/60" value={data.password} name="password" onChange={(e)=>handleChange(e , setData)} type="password" id="password" />
         </div>
-        <button disabled={loading} title="Sign In" type="submit" 
+        <button disabled={loading}  type="submit" 
         className={cn(
         buttonVariants({ variant: 'default' }),
-        'h-10 px-4 flex gap-2 items-center mt-3 text-primary bg-secondary-foreground min-w-full  sm:inline-flex' , loading ? 'opacity-50 cursor-no-drop' : 'opacity-100 cursor-pointer' ,
+        'h-10 px-4 flex gap-2 items-center mt-3 hover:bg-black/70 text-primary bg-secondary-foreground min-w-full  sm:inline-flex' , loading ? 'opacity-50 cursor-no-drop' : 'opacity-100 cursor-pointer' ,
     )}>
         <span className='flex justify-center items-center gap-2'>
             <div>Log in </div>

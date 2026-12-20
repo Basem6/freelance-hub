@@ -1,14 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion, useReducedMotion } from 'framer-motion'
 import { BriefcaseBusiness, Check, LaptopMinimal ,ArrowRight} from 'lucide-react'
-import { useShowToast } from '../../hooks/showToast'
 import { useAppDispatch } from '../../lib/hooks'
-import { setUser } from '../../lib/Features/authSlice'
 
 const roles = [
     {

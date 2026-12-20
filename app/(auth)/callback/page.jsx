@@ -3,42 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAppDispatch } from "../../lib/hooks";
+import  Loading from "../../../components/ui/Loader"
 import { setUser } from "../../lib/Features/authSlice";
-
-// ─── tiny spinner ──────────────────────────────────────────────────────────
-function Spinner() {
-  return (
-    <div style={{
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      minHeight: "100vh",
-      gap: "1.25rem",
-      background: "var(--background, #fff)",
-      color: "var(--foreground, #111)",
-      fontFamily: "var(--font-geist-sans, Inter, sans-serif)",
-    }}>
-      <svg
-        width="48" height="48" viewBox="0 0 48 48"
-        fill="none" xmlns="http://www.w3.org/2000/svg"
-        style={{ animation: "spin 0.9s linear infinite" }}
-      >
-        <circle cx="24" cy="24" r="20" stroke="#e5e5e5" strokeWidth="4" />
-        <path
-          d="M44 24a20 20 0 0 0-20-20"
-          stroke="oklch(75.812% 0.15293 65.883)"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-      </svg>
-      <p style={{ fontSize: "0.95rem", color: "#6b7280", margin: 0 }}>
-        Signing you in…
-      </p>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
-  );
-}
 
 function ErrorView({ message, onRetry }) {
   return (
@@ -166,5 +132,5 @@ export default function CallbackPage() {
     );
   }
 
-  return <Spinner />;
+  return <div className="min-h-screen min-w-full flex items-center justify-center"><Loading /></div>;
 }

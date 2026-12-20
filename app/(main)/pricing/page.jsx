@@ -95,13 +95,13 @@ export default function page() {
                   </div>
 
                   <a
-                    href="#"
+                    href="/choose-role"
                     className={cn(
                       buttonVariants({
                         variant: plan.highlighted ? 'default' : 'outline',
                       }),
                       'mt-6 h-11 w-full text-sm',
-                      plan.highlighted && 'shadow-lg shadow-primary/30',
+                      plan.highlighted && 'text-primary bg-secondary-foreground shadow-primary/30',
                     )}
                   >
                     {plan.cta}
