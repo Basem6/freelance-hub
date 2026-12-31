@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 //hooks
 import { useAppSelector } from '@/app/lib/hooks';
+import { getUserName } from '@/app/lib/utils/getUserName';
 //motion
 import { motion } from 'framer-motion';
 import { AnimatePresence } from 'framer-motion';
@@ -186,7 +187,7 @@ return (
             </div>
             <div className="flex-1 pb-2">
                 <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-2">
-                <h2 className="md:text-3xl  text-2xl text-[#111111]">{user?.fullName || 'User Name'}</h2>
+                <h2 className="md:text-3xl  text-2xl text-[#111111]">{getUserName(user) || 'User Name'}</h2>
                 </div>
                 <div className="flex items-center gap-4 text-gray-500 text-sm">
                 <div className="flex items-center gap-1">

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Flag, Eye, MapPin, MoreHorizontal, Pencil, Star, UserCheck } from "lucide-react";
 import Image from "next/image";
 import { timeAgo } from "../../../utils/handletime";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 export function ProposalCard({ proposal, project, user, isMenuOpen, onToggleMenu, onAction }) {
   const freelancer = proposal?.freelancer;
@@ -23,7 +24,7 @@ export function ProposalCard({ proposal, project, user, isMenuOpen, onToggleMenu
         </span>
         
         <div className="relative">
-          <button type="button" aria-label={`Actions for ${freelancer?.fullName || "freelancer"}`} aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={onToggleMenu} className="inline-flex h-8 w-8 items-center cursor-pointer justify-center rounded-full text-gray-500 transition hover:bg-orange-50 hover:text-[#FF7A00] focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30">
+          <button type="button" aria-label={`Actions for ${getUserName(freelancer) || "freelancer"}`} aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={onToggleMenu} className="inline-flex h-8 w-8 items-center cursor-pointer justify-center rounded-full text-gray-500 transition hover:bg-orange-50 hover:text-[#FF7A00] focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/30">
             <MoreHorizontal className="h-5 w-5" />
           </button>
           <AnimatePresence>
@@ -48,7 +49,7 @@ export function ProposalCard({ proposal, project, user, isMenuOpen, onToggleMenu
               "/avatars/avatar-1.png"
             }
             alt={
-              freelancer?.fullName ||
+              getUserName(freelancer) ||
               "Freelancer"
             }
             width={56}
@@ -62,7 +63,7 @@ export function ProposalCard({ proposal, project, user, isMenuOpen, onToggleMenu
           <a href={`/hire/${freelancer._id}`}>
           <h4 className="font-bold hover:text-gray-900/60 transtion-all duration-300 w-fit   text-gray-900 text-lg truncate">
 
-            {freelancer?.fullName ||
+            {getUserName(freelancer) ||
               "Freelancer"}
 
           </h4>

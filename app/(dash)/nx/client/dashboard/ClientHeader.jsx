@@ -1,10 +1,11 @@
 "use client";
 import { useAppSelector } from "../../../../lib/hooks";
 import BtnPost from "../../../../../components/ui/btnPostjob";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 export default function ClientHeader() {
     const user = useAppSelector((state) => state.auth.user);
-    const greetingName = user?.fullName?.trim().split(/\s+/)[0] || "there";
+    const greetingName = user?.firstName?.trim() || getUserName(user).split(/\s+/)[0] || "there";
 
     return (
         <header className="md:flex hidden px-2 w-full justify-between gap-5 sm:flex-row sm:items-center">

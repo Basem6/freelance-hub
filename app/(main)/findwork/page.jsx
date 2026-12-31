@@ -1,10 +1,15 @@
 import ProjectsClient from "./ProjectsClient";
 async function getProjects() {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/projects`,
     {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
       next: {
         revalidate: 300,
+        tags: ["projects"],
       },
     }
   );
@@ -15,12 +20,11 @@ async function getProjects() {
 
   const data = await res.json();
 
-  return data?.projects ?? data ?? [];
+  return data?.data.projects ?? data ?? [];
 }
 
 export default async function ProjectsPage() {
   const projects = await getProjects();
-
   return (
     <ProjectsClient projects={projects} />
   );

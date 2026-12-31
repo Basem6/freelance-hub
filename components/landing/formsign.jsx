@@ -11,14 +11,17 @@ import { useAppDispatch } from "@/app/lib/hooks";
 import { setUser } from "@/app/lib/Features/authSlice";
 import { useShowToast } from "@/app/hooks/showToast";
 import { handleChange } from "@/app/utils/handleChange";
-import OptionSelect from "@/components/ui/OptionSelect";
+import OptionSelect from "../ui/OptionSelect";
+import {
+  countryOptions,
+} from "@/app/lib/constants/countryOptions";
 import GoogleBtn from "@/components/ui/googlebtn";
-import { countryOptions } from "@/app/lib/constants/countryOptions";
 
 const ALLOWED_ROLES = ["client", "freelancer"]; // confirm the exact values with your backend
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+console.log(countryOptions, "countryOptions");
 const Formsign = () => {
+
   const searchParams = useSearchParams();
   const roleParam = searchParams.get("role");
   const role = ALLOWED_ROLES.includes(roleParam) ? roleParam : null;
@@ -30,7 +33,8 @@ const Formsign = () => {
 
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({
-    userName: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     country: "",
@@ -39,7 +43,8 @@ const Formsign = () => {
 
   const validate = () => {
     if (!role) return "Please choose an account type first";
-    if (!data.userName.trim()) return "Please enter your name";
+    if (!data.firstName.trim()) return "Please enter your first name";
+    if (!data.lastName.trim()) return "Please enter your last name";
     if (!data.country.trim()) return "Please select your country";
     if (!data.email.trim()) return "Please enter your email";
     if (!EMAIL_REGEX.test(data.email.trim())) return "Please enter a valid email";
@@ -65,7 +70,8 @@ const Formsign = () => {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          fullName: data.userName.trim(),
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
           country: data.country,
           email: data.email.trim(),
           password: data.password,
@@ -80,9 +86,10 @@ const Formsign = () => {
         // non-JSON response, handled below
       }
 
-      if (res.ok && response?.user) {
+      if (res.ok && response?.data) {
+        console.log("Account created successfully", response);
         showToast({ message: "Account created successfully", type: "success" });
-        dispatch(setUser(response.user));
+        dispatch(setUser(response.data));
         router.push("/");
       } else {
         showToast({
@@ -107,21 +114,44 @@ const Formsign = () => {
           Sign up to find work you love
         </h1>
 
-        <div className="flex-column">
-          <label htmlFor={`${uid}-name`}>Name</label>
-        </div>
-        <div className="inputForm">
-          <UserRound strokeWidth={1} aria-hidden="true" />
-          <input
-            id={`${uid}-name`}
-            type="text"
-            className="input"
-            name="userName"
-            autoComplete="name"
-            value={data.userName}
-            onChange={(e) => handleChange(e, setData)}
-            placeholder="Enter your Name"
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0">
+            <div className="flex-column">
+              <label htmlFor={`${uid}-firstName`}>First name</label>
+            </div>
+            <div className="inputForm">
+              <UserRound strokeWidth={1} aria-hidden="true" />
+              <input
+                id={`${uid}-firstName`}
+                type="text"
+                className="input"
+                name="firstName"
+                autoComplete="given-name"
+                value={data.firstName}
+                onChange={(e) => handleChange(e, setData)}
+                placeholder="First name"
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex-column">
+              <label htmlFor={`${uid}-lastName`}>Last name</label>
+            </div>
+            <div className="inputForm">
+              <UserRound strokeWidth={1} aria-hidden="true" />
+              <input
+                id={`${uid}-lastName`}
+                type="text"
+                className="input"
+                name="lastName"
+                autoComplete="family-name"
+                value={data.lastName}
+                onChange={(e) => handleChange(e, setData)}
+                placeholder="Last name"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="flex-column">
@@ -161,12 +191,12 @@ const Formsign = () => {
         <div className="space-y-1.5">
           <label className="block text-sm font-semibold text-gray-700">Country</label>
           <OptionSelect
-            value={data.country}
-            options={countryOptions}
-            placeholder="Select a country"
-            onChange={(country) => setData((prev) => ({ ...prev, country }))}
-            isSearch={true}
-          />
+          value={data.country}
+          options={countryOptions}
+          placeholder="Select a country"
+          onChange={(code) => setData((prev) => ({ ...prev, country: code }))}
+          isSearch={true}
+        />
         </div>
 
         <button
@@ -231,7 +261,8 @@ const StyledWrapper = styled.div`
     margin-left: 10px;
     border-radius: 10px;
     border: none;
-    width: 85%;
+    min-width: 0;
+    flex: 1;
     height: 100%;
   }
   .input:focus {

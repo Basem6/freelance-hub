@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'; 
 import Avatar from "@/components/ui/Avatar"
 import { useAppSelector } from '@/app/lib/hooks';
+import { getUserName } from '@/app/lib/utils/getUserName';
 
 export default function FindWorkAside() {
     const user = useAppSelector((state) => state.auth.user);
@@ -42,7 +43,7 @@ export default function FindWorkAside() {
                             <Avatar user={user} ></Avatar>
                         </div>
                         <div className="flex flex-col">
-                            <h2 className="text-xl w-25 truncate text-[#111111]">{user?.fullName || 'User Name'}</h2>
+                            <h2 className="text-xl w-25 truncate text-[#111111]">{getUserName(user) || 'User Name'}</h2>
                             <h2 className="text-sm   text-gray-700/80">{user?.major || 'Freelnacer'}</h2>
                         
                         </div>

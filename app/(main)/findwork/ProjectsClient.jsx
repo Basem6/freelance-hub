@@ -10,6 +10,7 @@ import { timeAgo } from '@/app/utils/handletime'
 import FindWorkAside from '@/app/(dash)/nx/findwork/FindWorkAside'
 import { useAppSelector } from '@/app/lib/hooks'
 import { STATUS_LABELS } from '@/app/lib/constants/status_config'
+import { getUserName } from '@/app/lib/utils/getUserName'
 
 function ProjectCard({ project: p }) {
 const skills = p.skills || []
@@ -86,7 +87,7 @@ return (
             <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full">
                 <Image
                 src={p.clientId?.image || '/avatars/avatar-1.png'}
-                alt={p.clientId?.fullName || 'Client'}
+                alt={getUserName(p.clientId) || 'Client'}
                 fill
                 sizes="32px"
                 className="object-cover"
@@ -95,7 +96,7 @@ return (
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
                 <span className="truncate w-19 text-sm font-semibold text-gray-800">
-                    {p.clientId?.fullName || 'Unknown Client'}
+                    {getUserName(p.clientId) || 'Unknown Client'}
                 </span>
                 </div>
             </div>

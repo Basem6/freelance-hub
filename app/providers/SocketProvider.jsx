@@ -5,6 +5,7 @@ import { useSocket } from "../hooks/useSocket";
 import { useAppSelector } from "../lib/hooks";
 import { usePathname } from "next/navigation";
 import {useShowToast} from "../hooks/showToast"
+import { getUserName } from "../lib/utils/getUserName";
 
 const SocketContext = createContext(null);
 
@@ -43,7 +44,7 @@ export default function SocketProvider({ children }) {
         playMessageSound();
 
         showToast({
-        message: `New Message from ${data.message.sender.fullName}`,
+        message: `New Message from ${getUserName(data.message.sender) || "a user"}`,
         type: "info",
         });
 

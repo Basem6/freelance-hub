@@ -1,10 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAppDispatch } from "../../lib/hooks";
 import  Loading from "../../../components/ui/Loader"
 import { setUser } from "../../lib/Features/authSlice";
+
+// Lives outside the component, so a remount reuses the same request.
+// The Google code and the OAuth state can only be used once.
+let exchange = null;
+
+function exchangeOnce(code, state) {
+  if (exchange?.code !== code) {
+    const redirectUri = `${window.location.origin}/callback`;
+    const promise = fetch("/api/auth/google", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, state, redirectUri }),
+    }).then(async (res) => ({
+      ok: res.ok,
+      result: await res.json().catch(() => null),
+    }));
+
+    exchange = { code, promise };
+  }
+  return exchange.promise;
+}
 
 function ErrorView({ message, onRetry }) {
   return (
@@ -49,72 +70,50 @@ export default function CallbackPage() {
   const dispatch = useAppDispatch();
 
   const [errorMsg, setErrorMsg] = useState(null);
-  const calledRef = useRef(false); // guard against StrictMode double-invoke
 
   useEffect(() => {
-    if (calledRef.current) return;
-    calledRef.current = true;
-
     const code = searchParams.get("code");
-    const errorParam = searchParams.get("error");
+    const state = searchParams.get("state");
 
-    // ── Google returned an error (e.g. user cancelled) ──────────────────────
-    if (errorParam) {
-      console.warn("[Callback] Google returned error:", errorParam);
+    if (searchParams.get("error")) {
       setErrorMsg("Google login was cancelled or failed. Please try again.");
       return;
     }
 
-    if (!code) {
-      console.warn("[Callback] No code in URL");
-      setErrorMsg("No authorisation code received from Google.");
+    if (!code || !state) {
+      setErrorMsg("Invalid sign-in response from Google.");
       return;
     }
 
-    // ── The redirect_uri must match exactly what was sent to Google ──────────
-    const redirectUri = `${window.location.origin}/callback`;
-
-    console.log("[Callback] Exchanging code with backend…");
-
     async function exchangeCode() {
       try {
-        const res = await fetch("/api/auth/google", {
-          method: "POST",
-          credentials: "include", // so Set-Cookie is honoured
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code, redirectUri }),
-        });
+        const { ok, result } = await exchangeOnce(code, state);
 
-        const data = await res.json();
+        if (!ok || !result?.success) {
+          throw new Error(result?.message || "Authentication failed");
+        }
 
-        console.log("[Callback] Backend response:", {
-          status: res.status,
-          ok: res.ok,
-          isNewUser: data?.isNewUser,
-          success: data?.success,
-        });
+        if (result.requiresAction) {
+          setErrorMsg(result.message);
+          return;
+        }
 
-        if (!res.ok || !data.success) {
-          throw new Error(data?.message || "Authentication failed");
+        if (!result.data) {
+          throw new Error("Unexpected response from server");
         }
 
         // ── New user — needs to choose a role ───────────────────────────────
-        if (data.isNewUser) {
-          sessionStorage.setItem("googleData", JSON.stringify(data.googleData));
-          // Clean the URL & navigate (replace so Back button skips callback)
+        if (result.isNewUser) {
+          // Display-only data. The server must not trust it on registration.
+          sessionStorage.setItem("googleData", JSON.stringify(result.data));
           router.replace("/choose-role");
           return;
         }
 
         // ── Returning user — cookie already set by proxy ─────────────────────
-        // Dispatch user to Redux (cookie is HttpOnly, token not in data.token)
-        dispatch(setUser(data.user));
-
-        // Hard redirect so the browser commits the Set-Cookie before the next
-        // page load reads it.
+        dispatch(setUser(result.data.user));
         window.location.replace("/");
       } catch (err) {
-        console.error("[Callback] Error:", err);
         setErrorMsg(err.message || "Google sign-in failed. Please try again.");
       }
     }

@@ -5,9 +5,8 @@ import "./globals.css";
 
 import SocketProvider from "./providers/SocketProvider";
 import AuthProvider from "./providers/AuthProvider";
-
 import StoreProvider from "./lib/StoreProvider";
-import { Analytics } from "@vercel/analytics/react";
+
 import Toast from "../components/ui/Toast";
 
 
@@ -42,7 +41,7 @@ export default function RootLayout({ children }) {
         >
             <body className="font-sans antialiased" suppressHydrationWarning>
                 <GoogleOAuthProvider
-                    clientId={process.env.NEXT_APP_GOOGLE_CLIENT_ID}
+                    clientId={process.env.GOOGLE_CLIENT_ID}
                 >
                     <StoreProvider>
                         <AuthProvider>

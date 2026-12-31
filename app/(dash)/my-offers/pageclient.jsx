@@ -5,6 +5,7 @@ import {Briefcase, ChevronRight,Search, DollarSign, Calendar, Eye, X,TrendingUp,
 import { timeAgo } from '../../utils/handletime';
 import { useState } from 'react';
 import { STATUS_CONFIG } from '../../lib/constants/status_config';
+import { getUserName } from '@/app/lib/utils/getUserName';
 
 
 function OfferDetailModal({ offer, onClose, onWithdraw }) {
@@ -31,8 +32,8 @@ return (
         <div className="flex-1 pr-4">
             <h2 className="text-lg font-bold text-gray-900 leading-tight mb-1">{offer?.project?.title}</h2>
             <div className="flex items-center space-x-2">
-            <img src={offer?.client?.image||"/avatars/avatar-1.png"} alt={offer?.client?.fullName} className="w-5 h-5 rounded-full" />
-            <span className="text-sm text-gray-500">{offer?.client?.fullName}</span>
+            <img src={offer?.client?.image||"/avatars/avatar-1.png"} alt={getUserName(offer?.client)} className="w-5 h-5 rounded-full" />
+            <span className="text-sm text-gray-500">{getUserName(offer?.client)}</span>
             </div>
         </div>
         <div className="flex items-center space-x-2 flex-shrink-0">
@@ -140,7 +141,7 @@ const filtered = offers.length?offers.filter((o) => {
     const matchesFilter = filter === 'all' || o?.status === filter;
     const matchesSearch =
     o?.project?.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    o?.client?.fullName?.toLowerCase().includes(searchQuery.toLowerCase())
+    getUserName(o?.client).toLowerCase().includes(searchQuery.toLowerCase())
     return matchesFilter && matchesSearch ;
 }):"";
 return (
@@ -256,7 +257,7 @@ return (
                         <div className="relative flex-shrink-0">
                         <img
                             src={offer?.client?.image||"/avatars/avatar-1.png"}
-                            alt={offer?.client?.fullName}
+                            alt={getUserName(offer?.client)}
                             className="w-12 h-12 rounded-full object-cover ring-2 ring-gray-100 group-hover:ring-orange-100 transition-all"
                         />
                         <span className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${cfg?.dot}`} />
@@ -265,7 +266,7 @@ return (
                         <h3 className="text-sm font-bold text-gray-900 truncate group-hover:text-[#FF7A00] transition-colors">
                             {offer?.project?.title}
                         </h3>
-                        <p className="text-xs text-gray-500 mt-0.5">{offer?.client?.fullName}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{getUserName(offer?.client)}</p>
                         <div className="flex flex-wrap items-center gap-3 mt-2">
                             <span className="flex items-center space-x-1 text-xs text-gray-400">
                             <DollarSign size={12} />

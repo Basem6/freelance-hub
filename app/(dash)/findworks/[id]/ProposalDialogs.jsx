@@ -4,15 +4,16 @@ import { motion } from "framer-motion";
 import { AlertTriangle, Loader2, MessageCircle, X } from "lucide-react";
 import Image from "next/image";
 import OptionSelect from "@/components/ui/OptionSelect";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 
 export function ProposalDetailsModal({ proposal, user, onClose, onMessage }) {
   const freelancer = proposal?.freelancer || {};
   return <ProposalDialog title="Full Proposal" onClose={onClose}>
-    <div className="flex items-center gap-3 border-b border-gray-100 pb-5"><Image src={freelancer.image || "/avatars/avatar-1.png"} alt={freelancer.fullName || "Freelancer"} width={48} height={48} className="h-12 w-12 rounded-full object-cover" /><div><a href={`/hire/${freelancer._id}`}>
+    <div className="flex items-center gap-3 border-b border-gray-100 pb-5"><Image src={freelancer.image || "/avatars/avatar-1.png"} alt={getUserName(freelancer) || "Freelancer"} width={48} height={48} className="h-12 w-12 rounded-full object-cover" /><div><a href={`/hire/${freelancer._id}`}>
           <h3 className="font-bold hover:text-gray-900/60 transtion-all duration-300 w-fit   text-gray-900 text-lg truncate">
 
-            {freelancer?.fullName ||
+            {getUserName(freelancer) ||
               "Freelancer"}
 
           </h3>
@@ -29,7 +30,7 @@ function ProposalStat({ label, value }) {
 }
 
 export function ConfirmationModal({ proposal, isLoading, onClose, onConfirm }) {
-  return <ProposalDialog title="Select freelancer" onClose={onClose}><div className="flex gap-3 rounded-xl bg-orange-50 p-4 text-sm text-orange-900"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF7A00]" /><p>Select <strong>{proposal?.freelancer?.fullName || "this freelancer"}</strong> for this project? This will update the proposal status.</p></div><div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={onClose} disabled={isLoading} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50">Cancel</button><button type="button" onClick={onConfirm} disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF7A00] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60">{isLoading && <Loader2 className="h-4 w-4 animate-spin" />}{isLoading ? "Selecting..." : "Select freelancer"}</button></div></ProposalDialog>;
+  return <ProposalDialog title="Select freelancer" onClose={onClose}><div className="flex gap-3 rounded-xl bg-orange-50 p-4 text-sm text-orange-900"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF7A00]" /><p>Select <strong>{getUserName(proposal?.freelancer) || "this freelancer"}</strong> for this project? This will update the proposal status.</p></div><div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={onClose} disabled={isLoading} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50">Cancel</button><button type="button" onClick={onConfirm} disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF7A00] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60">{isLoading && <Loader2 className="h-4 w-4 animate-spin" />}{isLoading ? "Selecting..." : "Select freelancer"}</button></div></ProposalDialog>;
 }
 
 export function ReportModal({ proposal, isLoading, onClose, onSubmit }) {

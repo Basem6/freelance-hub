@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { getUserName } from "@/app/lib/utils/getUserName";
 import {
   Briefcase,
   Bookmark,
@@ -469,7 +470,7 @@ export function ProjectDetailsSidebar({
                           "/avatars/avatar-1.png"
                         }
                         alt={
-                          project?.freelancerId?.fullName ||
+                          getUserName(project?.freelancerId) ||
                           "Freelancer"
                         }
                         width={48}
@@ -480,7 +481,7 @@ export function ProjectDetailsSidebar({
                     </div>
                     <div className="flex flex-col items-center justify-center   overflow-hidden ">
                       <div className="text-sm  text-center text-gray-900">
-                        {project.freelancerId?.fullName || "Freelancer"}
+                        {getUserName(project.freelancerId) || "Freelancer"}
                       </div>
                       <div className="text-xs  text-center text-gray-900/70">
                         {project.freelancerId?.major || "Backend developer"}

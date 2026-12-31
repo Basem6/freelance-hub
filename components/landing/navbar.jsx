@@ -4,7 +4,6 @@ import { cn } from '../../app/lib/utils'
 import { ChevronDown} from 'lucide-react'
 import Link from "next/link";
 import MobNav from "./mobNav"
-
 export function Navbar() {  
 return (
   <header className="fixed bg-primary min-w-full inset-x-0 top-0 z-50  rounded-b-lg">

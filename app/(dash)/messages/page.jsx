@@ -12,6 +12,7 @@ import {normalizeConversation} from "../../utils/normalize/normalizeConversation
 
 import {ConversationItem} from "../../../components/messages/ConversationItem"
 import {MessageBubble} from "../../../components/messages/MessageBubble"
+import Loading from '../../../components/ui/Loader';
 
 export default function MessagesPage() {
   const router = useRouter();
@@ -343,10 +344,7 @@ export default function MessagesPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F8F8F8] flex items-center justify-center w-full">
-        <div className="flex flex-col items-center space-y-3">
-          <div className="w-10 h-10 rounded-full border-4 border-orange-200 border-t-[#FF7A00] animate-spin" />
-          <p className="text-gray-400 text-sm">Loading messages...</p>
-        </div>
+        <Loading></Loading>
       </div>
     );
   }
@@ -463,10 +461,10 @@ export default function MessagesPage() {
               </div>
 
               {/* Message Input */}
-              <div className=" border-t border-gray-100  px-4 py-3  ">
+              <div className="border-t border-gray-100  px-4 py-3  ">
                 <div className="flex items-center space-x-3">
                 
-                  <div className="flex-1 relative">
+                  <div className="flex-1 relative top-0.5">
                     <textarea
                       value={messageInput}
                       onChange={handleMessageChange}
@@ -478,7 +476,7 @@ export default function MessagesPage() {
                       }}
                       placeholder="Type a message..."
                       rows={1}
-                      className="w-full px-4 py-3 text-sm bg-gray-50 border border-gray-200 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-black/30 focus:border-black/70 transition-all leading-relaxed max-h-28 overflow-y-auto"
+                      className="w-full px-4 py-3 text-sm bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-black/30 focus:border-black/70 transition-all leading-relaxed max-h-28 overflow-y-auto"
                       style={{ minHeight: '48px' }}
                     />
                   </div>
@@ -487,7 +485,7 @@ export default function MessagesPage() {
                     whileTap={{ scale: 0.95 }}
                     onClick={handleSend}
                     disabled={!messageInput.trim() || sending}
-                    className="shrink-0 w-11 h-11 bg-linear-to-br from-[#FF7A00] to-orange-500 text-white rounded-xl flex items-center justify-center  disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                    className="shrink-0 size-12 bg-linear-to-br from-[#FF7A00] to-orange-500 text-white rounded-xl flex items-center justify-center  disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     <Send size={18} />
                   </motion.button>

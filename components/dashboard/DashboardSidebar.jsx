@@ -14,6 +14,7 @@ import { usePathname } from 'next/navigation';
 import NotificationNav from './NotificationNav';
 import FreelancerSearch from './FreelancerSearch';
 import { Navbar } from '../landing/navbar';
+import { getUserName } from '../../app/lib/utils/getUserName';
 
 export default function DashboardSidebar() {
     const [activeMenu,setActiveMenu]=useState("")
@@ -224,7 +225,7 @@ export default function DashboardSidebar() {
                     </div>
                     <div className='flex w-full link-text  justify-between items-center'>
                         <div className='flex flex-col gap-0.5 flex-1'>
-                            <div className='text-sm font-semibold leading-3.5 whitespace-nowrap'>{user?.fullName}</div>
+                            <div className='text-sm font-semibold leading-3.5 whitespace-nowrap'>{getUserName(user)}</div>
                             
                             <div className="text-gray-400 text-xs tracking-wide whitespace-nowrap">
                             {user?.role

@@ -12,7 +12,7 @@ import { InputGroup } from '@/components/ui/InputGroup';
 import Loader from "@/components/ui/Loader";
 import OptionSelect from '@/components/ui/OptionSelect';
 import UploadProgressOverlay from '@/components/ui/UploadProgressOverlay';
-import { countryOptions } from '@/app/lib/constants/countryOptions';
+import {countryOptions} from '@/app/lib/constants/countryOptions';
 
 const DEFAULT_AVATAR = "/avatars/avatar-1.png";
 
@@ -53,10 +53,11 @@ const {
 
 const [loading, setLoading] = useState(false);
 const [formData, setFormData] = useState({
-    fullName: user?.fullName || '',
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
     email: user?.email || '',
     age: user?.age || '',
-    country: user?.country || 'USA',
+    // country: getCountryCode(user?.country) || 'US',
 });
 
 const handleChange = (e) =>
@@ -68,7 +69,9 @@ const handleImage = (e) => {
 };
 
 const saveProfile = async (data) => {
-    if (!data.fullName?.trim()) throw new Error("The name is required");
+    if (!data.firstName?.trim() && !data.lastName?.trim()) {
+    throw new Error("The name is required");
+    }
 
     const age = data.age ? Number(data.age) : undefined;
     if (age !== undefined && (!Number.isInteger(age) || age < 13 || age > 120)) {
@@ -76,7 +79,8 @@ const saveProfile = async (data) => {
     }
 
     const payload = {
-    fullName: data.fullName.trim(),
+    firstName: data.firstName.trim(),
+    lastName: data.lastName.trim(),
     age,
     country: data.country,
     email: data.email,
@@ -151,7 +155,8 @@ return (
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <InputGroup label="Full Name" name="fullName" value={formData.fullName} onChange={handleChange} />
+        <InputGroup label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} />
+        <InputGroup label="Last Name" name="lastName" value={formData.lastName} onChange={handleChange} />
         <InputGroup label="Email Address" type="email" name="email" value={formData.email} onChange={handleChange} />
         <InputGroup label="Age" type="number" name="age" value={formData.age} onChange={handleChange} />
         <div className="space-y-1.5">

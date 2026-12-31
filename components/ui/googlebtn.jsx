@@ -1,12 +1,7 @@
 export default function GoogleBtn(){
     const handleGoogleLogin = () => {
-    window.location.href =
-    `https://accounts.google.com/o/oauth2/v2/auth?` +
-    `client_id=206275470398-ks60mr8ume6jqmeckebfl7q36elrq9g2.apps.googleusercontent.com&` +
-    `redirect_uri=${encodeURIComponent(`${window.location.origin}/callback`)}&` +
-    `response_type=code&` +
-    `scope=openid email profile`;
-};
+    window.location.assign("/api/auth/google/start");
+    };
     return(
         <button className="button-google" type="button" onClick={handleGoogleLogin}>
             <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid" viewBox="0 0 256 262">

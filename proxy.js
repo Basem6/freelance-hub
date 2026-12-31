@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { jwtDecode } from 'jwt-decode'
-
 const FREELANCER_HOME = '/nx/findwork'
 const CLIENT_HOME = '/nx/client/dashboard'
 

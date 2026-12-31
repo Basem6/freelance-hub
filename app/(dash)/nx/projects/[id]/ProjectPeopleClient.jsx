@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronDown, Search, UsersRound } from "lucide-react";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 function getFreelancer(record) {
     return record?.freelancer || record?.user || record || {};
@@ -24,7 +25,7 @@ function PersonRow({ record, kind }) {
     const skills = getSkills(freelancer);
     const shownSkills = skills.slice(0, 5);
     const extraSkills = skills.length - shownSkills.length;
-    const name = freelancer.fullName || freelancer.name || "Freelancer";
+    const name = getUserName(freelancer) || freelancer.name || "Freelancer";
     const bid = Number(record?.bidAmount ?? record?.bid ?? 0);
     const profileHref = id ? `/hire/${id}` : null;
 
@@ -174,7 +175,7 @@ export default function ProjectPeopleClient({
             if (!search) return true;
             const freelancer = getFreelancer(record);
             return [
-                freelancer.fullName,
+                getUserName(freelancer),
                 freelancer.name,
                 freelancer.title,
                 freelancer.country,
@@ -188,8 +189,8 @@ export default function ProjectPeopleClient({
 
         if (sort === "name") {
             records = [...records].sort((a, b) =>
-                String(getFreelancer(a).fullName || getFreelancer(a).name || "").localeCompare(
-                    String(getFreelancer(b).fullName || getFreelancer(b).name || "")
+                String(getUserName(getFreelancer(a)) || getFreelancer(a).name || "").localeCompare(
+                    String(getUserName(getFreelancer(b)) || getFreelancer(b).name || "")
                 )
             );
         } else if (sort === "lowest" && kind === "hires") {

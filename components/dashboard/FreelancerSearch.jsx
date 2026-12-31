@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
 import api from "../../app/utils/api";
+import { getUserName } from "../../app/lib/utils/getUserName";
 
 function useDebounce(value, delay = 300) {
     const [debounced, setDebounced] = useState(value);
@@ -78,12 +79,12 @@ export default function FreelancerSearch({ nav2Ref, closeNav }) {
 
     function getResultText(result) {
         if (type === "jobs") return result.title || "Untitled job";
-        return result.name || result.fullName || result.title || "Freelancer";
+        return result.name || getUserName(result) || result.title || "Freelancer";
     }
 
     function getResultSubtitle(result) {
         if (type === "jobs") return "";
-        const name = result.name || result.fullName;
+        const name = result.name || getUserName(result);
         return result.title && result.title !== name ? result.title : "";
     }
 

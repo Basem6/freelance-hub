@@ -10,12 +10,13 @@ const authSlice = createSlice({
     },
     reducers: {
         setUser: (state, action) => {
-            state.user = action.payload
+            const user = action.payload
+            state.user = user
             state.isAuthenticated = true
             state.error = null
             
             if (typeof window !== 'undefined') {
-                localStorage.setItem('user', JSON.stringify(action.payload))
+                localStorage.setItem('user', JSON.stringify(state.user))
             }
         },
         updateUser(state, action) {

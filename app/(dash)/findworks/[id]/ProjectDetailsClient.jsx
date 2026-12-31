@@ -16,6 +16,7 @@ import {
   ProjectProposalList,
   ProjectSummaryCard,
 } from "./ProjectDetailsSections";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 
 export default function ProjectDetailsClient({ project }) {
@@ -30,7 +31,7 @@ export default function ProjectDetailsClient({ project }) {
   const [proposalDialog, setProposalDialog] = useState(null);
   const [selectedProposal, setSelectedProposal] = useState(null);
   const clientInfo = project?.clientId || project?.client || {};
-  const clientName = clientInfo?.fullName || clientInfo?.name || "Client";
+  const clientName = getUserName(clientInfo) || clientInfo?.name || "Client";
   const clientImage = clientInfo?.image || "/avatars/avatar-1.png";
   useEffect(() => {
     const closeMenu = (event) => {

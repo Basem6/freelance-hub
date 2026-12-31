@@ -4,6 +4,7 @@ import { useSocketContext } from "../../app/providers/SocketProvider";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { MessageCircle } from "lucide-react";
+import { getUserName } from "../../app/lib/utils/getUserName";
 
 export default function NotificationNav({nav3Ref  , closeNav}){
     
@@ -36,8 +37,8 @@ export default function NotificationNav({nav3Ref  , closeNav}){
                         >   
                             <span><MessageCircle size={20} strokeWidth={1} /></span>
                             <p className="text-sm text-gray-700">
-                            {element.message?.sender?.fullName
-                                ? `${element.message.sender.fullName} sent a message`
+                            {getUserName(element.message?.sender)
+                                ? `${getUserName(element.message.sender)} sent a message`
                                 : "You have a new notification"}
                             </p>
                         </li>

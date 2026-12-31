@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal, ChevronDown } from "lucide-react";
 import api from "../../../../../utils/api"; // عدّل المسار
 import ProposalRow from "./ProposalRow";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 const TABS = [
     { key: "all", label: "All proposals" },
@@ -46,7 +47,7 @@ export default function ProposalsClient({ projectId, initialProposals = [] }) {
             if (tab === "all" ? s === "archived" : s !== tab) return false;
             if (!q) return true;
             const f = p.freelancer || {};
-            return [f.fullName, f.title, p.coverLetter, ...(f.skills || [])]
+            return [getUserName(f), f.title, p.coverLetter, ...(f.skills || [])]
                 .filter(Boolean)
                 .some((v) => String(v).toLowerCase().includes(q));
         });

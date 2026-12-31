@@ -8,6 +8,7 @@ import api from "../../app/utils/api";
 import Theme from "./Theme";
 import { useEffect } from "react";
 import gsap from "gsap";
+import { getUserName } from "../../app/lib/utils/getUserName";
 export default function ProfileNav({nav1Ref}){
     const user = useAppSelector((state) => state.auth.user);
     const dispatch = useAppDispatch()
@@ -48,7 +49,7 @@ export default function ProfileNav({nav1Ref}){
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold">
-                                {user?.fullName}
+                                {getUserName(user)}
                                 </p>
             
                                 <p className="truncate text-xs  text-gray-400  tracking-wide whitespace-nowrap">

@@ -12,6 +12,7 @@ import Highlight from "../../../../components/Highlight";
 import SearchResultSkeleton from "../../../../components/search/SearchResultSkeleton";
 import Image from "next/image";
 import { timeAgo } from "../../../utils/handletime";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 const PAGE_SIZE = 10;
 const STATUS_LABELS = {
@@ -33,7 +34,7 @@ function useDebouncedValue(value, delay) {
 
 function FreelancerCard({ freelancer }) {
     const id = freelancer.id || freelancer._id;
-    const name = freelancer.name || freelancer.fullName || "Freelancer";
+    const name = freelancer.name || getUserName(freelancer) || "Freelancer";
     const formattedName = freelancer._formatted?.name ?? name;
     const formattedTitle = freelancer._formatted?.title ?? freelancer.title ?? "Freelancer";
     const skills = Array.isArray(freelancer.skills) ? freelancer.skills : [];

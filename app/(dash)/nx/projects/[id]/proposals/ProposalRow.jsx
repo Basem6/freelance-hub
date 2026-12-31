@@ -2,9 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Briefcase, Clock, ThumbsUp, ThumbsDown, Zap, ListChecks, Settings2 } from "lucide-react";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 function Avatar({ freelancer }) {
-    const name = freelancer?.fullName || "?";
+    const name = getUserName(freelancer) || "?";
     return(
     <img src={freelancer?.image||"/avatars/avatar-1.png"} alt={name} className="size-15.5 rounded-full object-cover" />
     )
@@ -47,7 +48,7 @@ export default function ProposalRow({ proposal, onShortlist, onArchive }) {
                         <Avatar freelancer={f} />
                     </div>
                     <div className="min-w-0">
-                        <h3 className="text-xl text-gray-900">{f?.fullName || "Freelancer"}</h3>
+                        <h3 className="text-xl text-gray-900">{getUserName(f) || "Freelancer"}</h3>
                         <p className="text-gray-700 text-xs">{f?.country||"Worldwide"}</p>
                         <p className="mt-1 text-gray-900">{f?.title||"Freelancer"}</p>
                         <p className="mt-2 text-sm text-gray-800">Avg. response: {f?.avgResponse||0}</p>

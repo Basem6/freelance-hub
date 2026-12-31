@@ -1,8 +1,9 @@
 import Image from "next/image";
+import { getUserName } from "@/app/lib/utils/getUserName";
 
 export default function Avatar({ user, size = 100, className = ""  , online=false}) {
     const imageUrl = user?.image || "/avatars/avatar-1.png";
-    const altText = user?.fullName || "User Avatar";
+    const altText = getUserName(user) || "User Avatar";
 
     return (
         <div className={`relative w-full h-full rounded-full  shrink-0 ${className}`}>
